@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CANGREBURGER · Operación Interna (Trabajadores)</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <div class="promo-strip">
+        CANGREBURGER · Operación Interna · Núcleo Sincronizado (Administrador y Cocinero / Supervisor)
+    </div>
+
+    <header class="topbar">
+        <div class="brand">
+            <img src="logo-cangreburger.jpeg" alt="Logo Cangreburger" class="logo-img-header" />
+            <div>
+                <h1>CANGREBURGER · OPERACIÓN</h1>
+                <span class="subtitle">Interfaces internas de trabajo</span>
+            </div>
+        </div>
+
+        <nav class="tabs" role="tablist">
+            <button id="tab-admin" class="tab-btn active" onclick="cambiarVista('admin')">
+                Panel Administrador (Tableta 1)
+            </button>
+            <button id="tab-cocina" class="tab-btn" onclick="cambiarVista('cocina')">
+                Panel Cocinero / Supervisor (Tableta 2)
+                <span id="badge-pendientes" class="badge">0</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- ==================== PANEL ADMINISTRADOR (TABLETA 1) ==================== -->
+    <main id="vista-admin" class="container">
+        <section class="hero-strip">
+            <div>
+                <span class="tag-dark">TABLETA 1 · CAJA Y ADMINISTRACIÓN</span>
+                <h2>LA DOBLE SMASH BACON · DESDE $129</h2>
+                <p>Captura de pedidos en mostrador, cálculo de importe, registro de pago e impresión de los 2 tickets (Cliente y Supervisor/Cocina).</p>
+            </div>
+            <div class="hero-strip-actions">
+                <button class="btn btn-dark btn-sm" onclick="agregarProducto(1)">+ Doble Smash ($129)</button>
+                <button class="btn btn-outline btn-sm" onclick="agregarProducto(7)">+ 2x1 Clásicas ($99)</button>
+            </div>
+        </section>
+
+        <div class="grid-admin mt-20">
+            <section class="card">
+                <div class="header-seccion">
+                    <div>
+                        <span class="eyebrow">MENÚ CANGREBURGER</span>
+                        <h2>Seleccionar Productos</h2>
+                    </div>
+                    <div class="filtros" id="filtros-categoria">
+                        <button class="filtro-btn active" onclick="filtrarCategoria('Todos', this)">Todos</button>
+                        <button class="filtro-btn" onclick="filtrarCategoria('Hamburguesas', this)">Hamburguesas</button>
+                        <button class="filtro-btn" onclick="filtrarCategoria('Pollo', this)">Pollo</button>
+                        <button class="filtro-btn" onclick="filtrarCategoria('Combos', this)">Combos</button>
+                        <button class="filtro-btn" onclick="filtrarCategoria('Complementos', this)">Papas y Bebidas</button>
+                        <button class="filtro-btn" onclick="filtrarCategoria('Ofertas', this)">Ofertas</button>
+                    </div>
+                </div>
+
+                <div id="catalogo-admin" class="catalogo-grid"></div>
+            </section>
+
+            <section class="card sticky-panel">
+                <span class="eyebrow">REGISTRO Y COBRO</span>
+                <h2>Orden Actual</h2>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cliente-nombre">Referencia / Mesa</label>
+                        <input type="text" id="cliente-nombre" placeholder="Ej. Mesa 3 / Carlos" />
+                    </div>
+                    <div class="form-group">
+                        <label for="tipo-pedido">Modalidad</label>
+                        <select id="tipo-pedido">
+                            <option value="Para llevar">Para llevar</option>
+                            <option value="Comer aquí">Comer aquí</option>
+                            <option value="Delivery">Delivery</option>
+                            <option value="Auto Cangre">Auto Cangre</option>
+                        </select>
+                    </div>
+                </div>
+
+                <table class="tabla-orden">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cant.</th>
+                            <th>Importe</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="detalle-orden">
+                        <tr><td colspan="4" class="vacio">Sin productos en la orden</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="resumen-total">
+                    <span>Total a cobrar</span>
+                    <strong id="total-orden">$0.00</strong>
+                </div>
+
+                <div class="form-group">
+                    <label for="forma-pago">Forma de pago</label>
+                    <select id="forma-pago">
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Tarjeta">Tarjeta Débito / Crédito</option>
+                        <option value="Transferencia">Transferencia</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-dark btn-block" onclick="confirmarPedido()">
+                    Confirmar Pago e Imprimir 2 Tickets
+                </button>
+            </section>
+        </div>
+
+        <section class="card mt-24">
+            <div class="header-seccion">
+                <div>
+                    <span class="eyebrow">SEGUIMIENTO DE CAJA</span>
+                    <h2>Órdenes Activas y Notificaciones de Cocina</h2>
+                </div>
+                <span class="hint">Sincronizado con el Panel del Cocinero</span>
+            </div>
+            <div id="lista-admin-ordenes" class="ordenes-grid"></div>
+        </section>
+    </main>
+
+    <!-- ==================== PANEL COCINERO / SUPERVISOR (TABLETA 2) ==================== -->
+    <main id="vista-cocina" class="container oculto">
+        <section class="card">
+            <div class="header-seccion">
+                <div>
+                    <span class="eyebrow">TABLETA 2 · PREPARACIÓN</span>
+                    <h2>Órdenes Pendientes (Cocinero / Parrillero / Supervisor)</h2>
+                </div>
+                <span class="hint">1. Enviar a Parrillero → 2. Notificar Orden Terminada</span>
+            </div>
+            <div id="lista-cocina-ordenes" class="ordenes-grid"></div>
+        </section>
+
+        <section class="card mt-24">
+            <div class="header-seccion">
+                <div>
+                    <span class="eyebrow">TRAZABILIDAD</span>
+                    <h2>Historial de Órdenes Entregadas</h2>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="tabla-historial">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Referencia</th>
+                            <th>Modalidad</th>
+                            <th>Productos</th>
+                            <th>Total</th>
+                            <th>Pago</th>
+                            <th>Registro</th>
+                            <th>Entrega</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-historial-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Doble Ticket -->
+    <div id="modal-tickets" class="modal oculto">
+        <div class="modal-content">
+            <div class="modal-header no-print">
+                <h3>Tickets Generados (Cliente y Supervisor / Cocina)</h3>
+                <button class="btn-cerrar" onclick="cerrarModalTickets()">✕</button>
+            </div>
+            <div id="area-impresion" class="tickets-wrapper"></div>
+            <div class="modal-actions no-print">
+                <button class="btn btn-outline" onclick="window.print()">Imprimir Tickets</button>
+                <button class="btn btn-dark" onclick="cerrarModalTickets()">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

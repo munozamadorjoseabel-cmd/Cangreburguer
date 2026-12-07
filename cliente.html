@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CANGREBURGER · Pedidos en Línea</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <div class="promo-strip">
+        CANGREBURGER · Portal de Clientes · Haz tu pedido y sigue su preparación en tiempo real
+    </div>
+
+    <header class="topbar">
+        <div class="brand">
+            <img src="logo-cangreburger.jpeg" alt="Logo Cangreburger" class="logo-img-header" />
+            <div>
+                <h1>CANGREBURGER</h1>
+                <span class="subtitle">A la parrilla · Hechas al momento</span>
+            </div>
+        </div>
+
+        <div class="usuario-acciones">
+            <button id="btn-abrir-auth" class="btn btn-outline btn-sm" onclick="abrirModalAuth()">
+                Registrarse / Iniciar Sesión
+            </button>
+            <button id="btn-cerrar-sesion" class="btn btn-outline btn-sm oculto" onclick="cerrarSesionUsuario()">
+                Cerrar Sesión
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="usuario-bar card">
+            <div>
+                <span class="eyebrow">CUENTA DE CLIENTE</span>
+                <strong id="texto-usuario">Invitado · Regístrate o inicia sesión para guardar tus compras</strong>
+            </div>
+            <span class="hint">Portal externo de clientes</span>
+        </section>
+
+        <div class="grid-admin mt-20">
+            <!-- Catálogo con fotos de cada producto -->
+            <section class="card">
+                <div class="header-seccion">
+                    <div>
+                        <span class="eyebrow">MENÚ CON FOTOGRAFÍA</span>
+                        <h2>Elige tus Productos</h2>
+                    </div>
+                    <div class="filtros" id="filtros-categoria">
+                        <button class="filtro-btn active" onclick="filtrarCategoria('Todos', this)">Todos</button>
+                        <button class="filtro-btn" onclick="filtrarCategoria('Hamburguesas', this)">Hamburguesas</button>
+                        <button class="filtro-btn" onclick="filtrarCategoria('Pollo', this)">Pollo</button>
+                        <button class="filtro-btn" onclick="filtrarCategoria('Combos', this)">Combos</button>
+                        <button class="filtro-btn" onclick="filtrarCategoria('Complementos', this)">Papas y Bebidas</button>
+                        <button class="filtro-btn" onclick="filtrarCategoria('Ofertas', this)">Ofertas</button>
+                    </div>
+                </div>
+
+                <div id="catalogo-cliente" class="catalogo-grid"></div>
+            </section>
+
+            <!-- Carrito y compra del cliente -->
+            <section class="card sticky-panel">
+                <span class="eyebrow">TU COMPRA</span>
+                <h2>Carrito de Pedido</h2>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cliente-nombre">Nombre o Referencia</label>
+                        <input type="text" id="cliente-nombre" placeholder="Ej. Rebeca / Entrega" />
+                    </div>
+                    <div class="form-group">
+                        <label for="tipo-pedido">Modalidad</label>
+                        <select id="tipo-pedido">
+                            <option value="Para llevar">Para llevar</option>
+                            <option value="Comer aquí">Comer aquí</option>
+                            <option value="Delivery">Delivery</option>
+                            <option value="Auto Cangre">Auto Cangre</option>
+                        </select>
+                    </div>
+                </div>
+
+                <table class="tabla-orden">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cant.</th>
+                            <th>Importe</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="detalle-orden">
+                        <tr><td colspan="4" class="vacio">Tu carrito está vacío</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="resumen-total">
+                    <span>Total a pagar</span>
+                    <strong id="total-orden">$0.00</strong>
+                </div>
+
+                <div class="form-group">
+                    <label for="forma-pago">Forma de pago</label>
+                    <select id="forma-pago">
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Tarjeta">Tarjeta Débito / Crédito</option>
+                        <option value="Transferencia">Transferencia</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-dark btn-block" onclick="confirmarPedido()">
+                    Confirmar Compra y Enviar a Cocina
+                </button>
+            </section>
+        </div>
+
+        <!-- Seguimiento de pedidos del cliente -->
+        <section class="card mt-24">
+            <div class="header-seccion">
+                <div>
+                    <span class="eyebrow">SEGUIMIENTO</span>
+                    <h2>Mis Pedidos</h2>
+                </div>
+                <span class="hint">Sincronizado con cocina y caja</span>
+            </div>
+            <div id="lista-cliente-ordenes" class="ordenes-grid"></div>
+        </section>
+    </main>
+
+    <!-- Modal Registro / Login -->
+    <div id="modal-auth" class="modal oculto">
+        <div class="modal-content modal-auth-box">
+            <div class="modal-header no-print">
+                <h3>Cuenta de Cliente · CANGREBURGER</h3>
+                <button class="btn-cerrar" onclick="cerrarModalAuth()">✕</button>
+            </div>
+
+            <div class="auth-tabs">
+                <button id="auth-tab-registro" class="filtro-btn active" onclick="cambiarModoAuth('registro')">
+                    Registrarse
+                </button>
+                <button id="auth-tab-login" class="filtro-btn" onclick="cambiarModoAuth('login')">
+                    Iniciar Sesión
+                </button>
+            </div>
+
+            <form id="form-auth" onsubmit="procesarAuth(event)">
+                <div id="campo-nombre-auth" class="form-group">
+                    <label for="auth-nombre">Nombre completo</label>
+                    <input type="text" id="auth-nombre" placeholder="Tu nombre" />
+                </div>
+
+                <div class="form-group">
+                    <label for="auth-correo">Correo electrónico</label>
+                    <input type="email" id="auth-correo" required placeholder="correo@ejemplo.com" />
+                </div>
+
+                <div class="form-group">
+                    <label for="auth-password">Contraseña</label>
+                    <input type="password" id="auth-password" required placeholder="Mínimo 4 caracteres" />
+                </div>
+
+                <button type="submit" id="btn-submit-auth" class="btn btn-dark btn-block">
+                    Crear Cuenta
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Comprobante -->
+    <div id="modal-tickets" class="modal oculto">
+        <div class="modal-content modal-auth-box">
+            <div class="modal-header no-print">
+                <h3>Comprobante de Compra</h3>
+                <button class="btn-cerrar" onclick="cerrarModalTickets()">✕</button>
+            </div>
+            <div id="area-impresion" class="tickets-wrapper tickets-single"></div>
+            <div class="modal-actions no-print">
+                <button class="btn btn-outline" onclick="window.print()">Imprimir Ticket</button>
+                <button class="btn btn-dark" onclick="cerrarModalTickets()">Listo</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="cliente.js"></script>
+</body>
+</html>
